@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://imingyeong23.github.io/math-star-quest",
+  "homepage": "https://imingyeong23-png.github.io/math-star-quest/",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
