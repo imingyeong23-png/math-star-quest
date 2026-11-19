@@ -77,16 +77,93 @@ export interface ChapterProgress {
   hasStarPiece: boolean;
   wrongProblemIds: string[];
   solvedProblemIds: string[];
+  firstAttemptMap?: Record<string, boolean>; // 문제별 최초 시도 정답 여부 (true: 첫 시도 정답, false: 오답 후 재시도)
   adaptiveCompleted: boolean;
   lastStudiedAt: string;
 }
 
-export interface UserProfile {
-  explorerName: string;
-  avatar: string;
-  selectedSemester: Semester;
-  chapterProgress: Record<string, ChapterProgress>;
-  badges: string[];
+/**
+ * 학생별 1회 탐험 세션 학습 기록 (단일 세션 데이터 구조)
+ * 향후 클라우드 데이터베이스(Firebase, Supabase 등) 연동을 고려한 정규화 구조
+ */
+export interface StudentSessionRecord {
+  sessionId: string; // 고유 세션 식별자 (예: session_20261116_ab12cd)
+  explorerName: string; // 탐험가 별명 (개인정보 보호를 위해 실명 불필요)
+  avatar: string; // 선택한 탐험가 아바타 (이모지)
+  selectedSemester: Semester; // 현재 탐험 중인 학기 (1 | 2)
+  chapterProgress: Record<string, ChapterProgress>; // 단원별 학습 진도 및 성취도 기록
+  badges: string[]; // 획득한 탐험 배지 목록
+  sem1SpecialEndingAchieved: boolean; // 1학기 특별 대단원 엔딩 달성 여부
+  sem2SpecialEndingAchieved: boolean; // 2학기 특별 대단원 엔딩 달성 여부
+  grandEndingAchieved: boolean; // 12개 전체 단원 완료 그랜드 엔딩 달성 여부
+  createdAt: string; // 세션 시작 일시 (ISO String)
+  updatedAt: string; // 세션 최종 갱신 일시 (ISO String)
   soundEnabled: boolean;
   ttsEnabled: boolean;
+}
+
+// 기존 컴포넌트와의 하위 호환성을 위한 Type Alias
+export type UserProfile = StudentSessionRecord;
+
+/* ========================================================================== */
+/* 향후 학급 확장 아키텍처 스키마 (Future Classroom Expansion Schemas)         */
+/* ========================================================================== */
+
+/**
+ * 1. 학생별 고유 계정 및 식별 정보 (향후 확장용)
+ */
+export interface StudentAccount {
+  studentId: string; // 고유 학생 식별 번호 (예: STU-2026-0201-15)
+  classCode: string; // 소속 학급 코드 (예: STAR-2026-2-1)
+  studentNumber: number; // 출석번호 (1~30)
+  nickname: string; // 탐험가 별명
+  avatar: string; // 아바타
+  registeredAt: string; // 등록 일시
+}
+
+/**
+ * 2. 원격 데이터베이스 보관용 세션 아카이브 (향후 확장용)
+ */
+export interface CloudSessionArchive {
+  archiveId: string;
+  studentId: string;
+  classCode: string;
+  sessionRecord: StudentSessionRecord;
+  archivedAt: string;
+  syncedWithLMS: boolean;
+}
+
+/**
+ * 3. 교사용 학급 전체 학습 현황 집계 데이터 (향후 확장용)
+ */
+export interface ClassroomAnalyticsSummary {
+  classCode: string;
+  grade: number; // 2학년
+  classNumber: number; // 1반
+  totalStudents: number;
+  activeStudentsToday: number;
+  unitAverageAccuracy: Record<string, number>; // 단원별 학급 평균 정답률
+  starPiecesCollectedTotal: number;
+  commonMisconceptions: Array<{
+    chapterId: string;
+    problemId: string;
+    errorRate: number;
+    conceptTopic: string;
+    suggestedRemediation: string;
+  }>;
+}
+
+/**
+ * 4. 학생별 단원 성취도 종단적 변화 기록 (향후 확장용)
+ */
+export interface LongitudinalProgressRecord {
+  studentId: string;
+  records: Array<{
+    date: string;
+    chapterId: string;
+    initialScore: number;
+    finalScore: number;
+    growthPercentage: number;
+    masteryAchieved: boolean;
+  }>;
 }

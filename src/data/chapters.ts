@@ -1,4 +1,4 @@
-import { Chapter } from '../types';
+import type { Chapter } from '../types/index.ts';
 
 export const CHAPTERS: Chapter[] = [
   // --- 2학년 1학기 ---

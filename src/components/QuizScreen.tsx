@@ -8,7 +8,13 @@ import { speakKorean } from '../utils/speech';
 interface QuizScreenProps {
   chapter: Chapter;
   problems: Problem[];
-  onCompleteQuiz: (score: number, total: number, wrongIds: string[], solvedIds: string[]) => void;
+  onCompleteQuiz: (
+    score: number,
+    total: number,
+    wrongIds: string[],
+    solvedIds: string[],
+    firstAttemptMap?: Record<string, boolean>
+  ) => void;
   onExitToMap: () => void;
   ttsEnabled: boolean;
 }
@@ -28,6 +34,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
   // Keep track of first-try correctness
   const [hasAttemptedCurrent, setHasAttemptedCurrent] = useState(false);
+  const [firstAttemptMap, setFirstAttemptMap] = useState<Record<string, boolean>>({});
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongProblemIds, setWrongProblemIds] = useState<string[]>([]);
   const [solvedProblemIds, setSolvedProblemIds] = useState<string[]>([]);
@@ -73,6 +80,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
     if (!hasAttemptedCurrent) {
       setHasAttemptedCurrent(true);
+      setFirstAttemptMap(prev => ({
+        ...prev,
+        [currentProblem.id]: isCorrect,
+      }));
       if (isCorrect) {
         setCorrectCount(prev => prev + 1);
         setSolvedProblemIds(prev => [...prev, currentProblem.id]);
@@ -111,7 +122,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     if (currentIndex + 1 < total) {
       setCurrentIndex(prev => prev + 1);
     } else {
-      onCompleteQuiz(correctCount, total, wrongProblemIds, solvedProblemIds);
+      onCompleteQuiz(correctCount, total, wrongProblemIds, solvedProblemIds, firstAttemptMap);
     }
   };
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Problem } from '../types';
 import { getProblemById } from '../data/problems';
+import { getSimilarProblem } from '../data/similarProblems';
 import { VisualAid } from './VisualAid';
 import { sounds } from '../utils/audio';
 
@@ -21,6 +22,7 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
     .filter((p): p is Problem => p !== undefined);
 
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isSimilarTab, setIsSimilarTab] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [textAnswer, setTextAnswer] = useState<string>('');
   const [showHint, setShowHint] = useState(false);
@@ -28,10 +30,12 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
   const [resultMessage, setResultMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const currentProblem = problems[activeIdx];
+  const rawProblem = problems[activeIdx];
+  const similarProblem = rawProblem ? getSimilarProblem(rawProblem.id) : undefined;
+  const currentProblem = isSimilarTab && similarProblem ? similarProblem : rawProblem;
 
   const handleCheck = () => {
-    if (!currentProblem) return;
+    if (!currentProblem || !rawProblem) return;
     const rawAnswer = currentProblem.type === 'choice' ? selectedOption : textAnswer;
     if (!rawAnswer || rawAnswer.trim().length === 0) return;
 
@@ -54,9 +58,13 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
     if (isCorrect) {
       sounds.playCorrect();
       setIsSuccess(true);
-      setResultMessage('정답입니다! 완벽하게 이해했어요! ⭐');
-      confetti({ particleCount: 60, spread: 60 });
-      onProblemResolved(currentProblem.id);
+      setResultMessage(
+        isSimilarTab
+          ? '정답입니다! 유사 문제까지 완벽하게 마스터했어요! ⭐'
+          : '정답입니다! 완벽하게 이해했어요! ⭐'
+      );
+      confetti({ particleCount: 70, spread: 65 });
+      onProblemResolved(rawProblem.id);
     } else {
       sounds.playWrong();
       setIsSuccess(false);
@@ -82,9 +90,21 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
     setShowExplanation(false);
     setResultMessage(null);
     setIsSuccess(false);
+    setIsSimilarTab(false);
     if (activeIdx + 1 < problems.length) {
       setActiveIdx(prev => prev + 1);
     }
+  };
+
+  const handleSwitchTab = (toSimilar: boolean) => {
+    sounds.playClick();
+    setIsSimilarTab(toSimilar);
+    setSelectedOption(null);
+    setTextAnswer('');
+    setShowHint(false);
+    setShowExplanation(false);
+    setResultMessage(null);
+    setIsSuccess(false);
   };
 
   return (
@@ -93,7 +113,7 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
         <div className="wrong-header">
           <div className="wrong-title-row">
             <span className="wrong-icon">✏️</span>
-            <h3>틀린 문제 다시 보기 ({problems.length}문제)</h3>
+            <h3>틀린 문제 & 유사 문제 학습 ({problems.length}문제)</h3>
           </div>
           <button className="btn-modal-close" onClick={onClose} aria-label="닫기">
             ✕
@@ -112,12 +132,38 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
             </div>
           ) : currentProblem ? (
             <div className="wrong-problem-container">
+              {/* Similar Problem Tab Switcher (PRD 핵심 요구사항) */}
+              {similarProblem && (
+                <div className="review-tab-switcher">
+                  <button
+                    type="button"
+                    className={`review-tab-btn ${!isSimilarTab ? 'active' : ''}`}
+                    onClick={() => handleSwitchTab(false)}
+                  >
+                    ✏️ 원래 틀린 문제
+                  </button>
+                  <button
+                    type="button"
+                    className={`review-tab-btn ${isSimilarTab ? 'active' : ''}`}
+                    onClick={() => handleSwitchTab(true)}
+                  >
+                    ✨ 같은 개념 유사 문제 도전
+                  </button>
+                </div>
+              )}
+
               <div className="wrong-step-indicator">
-                오답 문제 {activeIdx + 1} / {problems.length}
+                {isSimilarTab ? '✨ 유사 문제 도전' : `오답 문제 ${activeIdx + 1} / ${problems.length}`}
                 <span className="question-type-pill">
                   {currentProblem.type === 'number' ? '✏️ 주관식 단답형' : '🔘 객관식 선택형'}
                 </span>
               </div>
+
+              {currentProblem.storyContext && (
+                <p className="similar-story-cue" style={{ marginBottom: '8px' }}>
+                  {currentProblem.storyContext}
+                </p>
+              )}
 
               <h4 className="wrong-question-text">{currentProblem.question}</h4>
 
@@ -269,7 +315,7 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
                     }
                     onClick={handleCheck}
                   >
-                    다시 푼 답 확인하기 ✨
+                    {isSimilarTab ? '유사 문제 정답 확인 ✨' : '다시 푼 답 확인하기 ✨'}
                   </button>
                 ) : (
                   <button
@@ -288,3 +334,4 @@ export const WrongReviewModal: React.FC<WrongReviewModalProps> = ({
     </div>
   );
 };
+

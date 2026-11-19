@@ -1,4 +1,6 @@
 import { Problem, DiagnosisLevel } from '../../types';
+import { getSimilarProblem } from '../similarProblems';
+export { getSimilarProblem };
 import { sem1Ch1Problems } from './sem1_ch1_numbers';
 import { sem1Ch2Problems } from './sem1_ch2_shapes';
 import { sem1Ch3Problems } from './sem1_ch3_addsub';
@@ -60,6 +62,10 @@ export function getAdaptiveProblems(chapterId: string, level: DiagnosisLevel): P
  * Look up a single problem by ID across all chapters
  */
 export function getProblemById(id: string): Problem | undefined {
+  if (id.endsWith('-sim')) {
+    const origId = id.replace('-sim', '');
+    return getSimilarProblem(origId);
+  }
   for (const list of Object.values(PROBLEMS_BY_CHAPTER)) {
     const found = list.find(p => p.id === id);
     if (found) return found;

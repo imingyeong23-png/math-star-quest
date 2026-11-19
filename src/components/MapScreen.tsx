@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UserProfile, Chapter, Semester } from '../types';
 import { CHAPTERS, TOTAL_STAR_PIECES } from '../data/chapters';
 import { sounds } from '../utils/audio';
@@ -10,17 +10,37 @@ interface MapScreenProps {
   onOpenProfile: () => void;
   onOpenTeacher: () => void;
   onToggleSound: () => void;
+  isSem1Master?: boolean;
+  onOpenSem1Ending?: () => void;
+  isSem2Master?: boolean;
+  onOpenSem2Ending?: () => void;
+  isGrandMaster?: boolean;
+  onOpenGrandEnding?: () => void;
+  onOpenCertificate?: () => void;
+  onExitSession?: () => void;
 }
 
 // 6개 지역 랜드마크 맵 좌표 (퍼센트 기준, 와이드 월드맵 레이아웃)
 // 1구역(좌상단) -> 2구역(중앙상단) -> 3구역(우상단) -> 4구역(우하단) -> 5구역(중앙하단) -> 6구역(좌하단)
-const NODE_COORDINATES = [
+// 6개 모험 지역 거점 좌표
+// PC/태블릿 와이드 맵 (순환 루프형 판타지 월드맵 레이아웃)
+const DESKTOP_COORDINATES = [
   { left: 16, top: 18, curvePos: 'M 160 130' },
   { left: 48, top: 14, curvePos: 'Q 320 80 480 110' },
   { left: 80, top: 26, curvePos: 'Q 640 140 800 190' },
   { left: 74, top: 68, curvePos: 'Q 860 400 740 500' },
   { left: 45, top: 76, curvePos: 'Q 600 580 450 550' },
   { left: 16, top: 64, curvePos: 'Q 300 520 160 460' },
+];
+
+// 모바일 전용 세로형 탐험 지도 (부드러운 S자 곡선 여정, 겹침 및 잘림 100% 방지)
+const MOBILE_COORDINATES = [
+  { left: 28, top: 7 },
+  { left: 72, top: 23 },
+  { left: 28, top: 41 },
+  { left: 72, top: 57 },
+  { left: 28, top: 73 },
+  { left: 72, top: 89 },
 ];
 
 export const MapScreen: React.FC<MapScreenProps> = ({
@@ -30,8 +50,28 @@ export const MapScreen: React.FC<MapScreenProps> = ({
   onOpenProfile,
   onOpenTeacher,
   onToggleSound,
+  isSem1Master,
+  onOpenSem1Ending,
+  isSem2Master,
+  onOpenSem2Ending,
+  isGrandMaster,
+  onOpenGrandEnding,
+  onOpenCertificate,
+  onExitSession,
 }) => {
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const nodeCoords = isMobile ? MOBILE_COORDINATES : DESKTOP_COORDINATES;
   const currentSemester = profile.selectedSemester;
   const semesterChapters = CHAPTERS.filter(c => c.semester === currentSemester);
 
@@ -94,9 +134,57 @@ export const MapScreen: React.FC<MapScreenProps> = ({
             📜 탐험 수첩
           </button>
 
+          {isGrandMaster && onOpenGrandEnding && (
+            <button
+              className="hud-btn hud-grand-ending pulse-animation"
+              onClick={onOpenGrandEnding}
+              title="수학별 전체 복원 최종 그랜드 엔딩 보기"
+            >
+              🌌 최종 엔딩
+            </button>
+          )}
+
+          {isGrandMaster && onOpenCertificate && (
+            <button
+              className="hud-btn hud-cert"
+              onClick={onOpenCertificate}
+              title="나의 탐험 수료증 보기 및 인쇄"
+            >
+              📜 수료증
+            </button>
+          )}
+
+          {isSem2Master && onOpenSem2Ending && (
+            <button
+              className="hud-btn hud-sem2-ending pulse-animation"
+              onClick={onOpenSem2Ending}
+              title="2학기 환상의 코스모스 완료 엔딩 보기"
+            >
+              🌌 2학기 엔딩 보기
+            </button>
+          )}
+
+          {isSem1Master && onOpenSem1Ending && (
+            <button
+              className="hud-btn hud-sem1-ending pulse-animation"
+              onClick={onOpenSem1Ending}
+              title="1학기 특별 대단원 엔딩 보기"
+            >
+              🌟 1학기 엔딩 보기
+            </button>
+          )}
           <button className="hud-btn hud-teacher" onClick={onOpenTeacher} title="선생님 지도 대시보드">
             👩‍🏫 선생님 모드
           </button>
+          {onExitSession && (
+            <button
+              className="hud-btn hud-exit-session"
+              onClick={onExitSession}
+              title="현재 탐험 종료 및 새로운 학생 시작"
+            >
+              🚪 탐험 종료
+            </button>
+          )}
         </div>
       </header>
 
@@ -143,7 +231,47 @@ export const MapScreen: React.FC<MapScreenProps> = ({
       {/* 3. 메인: 월드맵 모험 지도 화면 */}
       <main className="world-map-stage">
         {viewMode === 'map' ? (
-          <div className="fantasy-map-canvas">
+          <div className={`fantasy-map-canvas ${isMobile ? 'fantasy-map-mobile' : ''}`}>
+            {isMobile && (
+              <div className="mobile-map-scroll-hint">
+                <span>✨ 위아래로 스크롤하여 6개 지역을 순서대로 모험해보세요! ✨</span>
+              </div>
+            )}
+
+            {/* 12개 전체 단원 완료 시 최우선 그랜드 엔딩 배너 표시 */}
+            {isGrandMaster && onOpenGrandEnding ? (
+              <div
+                className="grand-master-celebration-banner pulse-animation"
+                onClick={onOpenGrandEnding}
+                role="button"
+                tabIndex={0}
+                title="수학별 전체 복원 최종 그랜드 엔딩 보기"
+              >
+                <span>👑 🌟 수학별 전체 복원 성공! 열두 별의 기적이 일어났습니다! [🌌 수학별 최종 엔딩 보기] 🌟</span>
+              </div>
+            ) : currentSemester === 2 && isSem2Master && onOpenSem2Ending ? (
+              <div
+                className="sem2-master-celebration-banner pulse-animation"
+                onClick={onOpenSem2Ending}
+                role="button"
+                tabIndex={0}
+                title="2학기 환상의 코스모스 완료 엔딩 감상하기"
+              >
+                <span>🌌 🌟 2학기 환상의 코스모스 정복 완료! [🌌 2학기 엔딩 보기] 🌟</span>
+              </div>
+            ) : (
+              isSem1Master && currentSemester === 1 && onOpenSem1Ending && (
+                <div
+                  className="sem1-master-celebration-banner pulse-animation"
+                  onClick={onOpenSem1Ending}
+                  role="button"
+                  tabIndex={0}
+                  title="1학기 특별 대단원 엔딩 감상하기"
+                >
+                  <span>🌟 1학기 6개 나라 100% 완벽 정복! [🌟 1학기 엔딩 보기]</span>
+                </div>
+              )
+            )}
             {/* 배경 별빛 & 은하 효과 */}
             <div className="canvas-stars-layer">
               <div className="shooting-star star-1"></div>
@@ -153,60 +281,109 @@ export const MapScreen: React.FC<MapScreenProps> = ({
             </div>
 
             {/* SVG 별빛 모험 이동 경로 (S자형 유기적 경로 연결) */}
-            <svg
-              className="map-adventure-paths"
-              viewBox="0 0 1000 650"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="starlight-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#FCD34D" stopOpacity="0.9" />
-                  <stop offset="35%" stopColor="#A78BFA" stopOpacity="0.8" />
-                  <stop offset="70%" stopColor="#38BDF8" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#F472B6" stopOpacity="0.9" />
-                </linearGradient>
+            {isMobile ? (
+              <svg
+                className="map-adventure-paths"
+                viewBox="0 0 400 1080"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="starlight-glow-m" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FCD34D" stopOpacity="0.9" />
+                    <stop offset="35%" stopColor="#A78BFA" stopOpacity="0.85" />
+                    <stop offset="70%" stopColor="#38BDF8" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="#F472B6" stopOpacity="0.9" />
+                  </linearGradient>
+                  <filter id="glow-m" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
 
-                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="6" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
-
-              {/* 메인 별빛 경로 라인 (발광 점선) */}
-              <path
-                d="M 170 140 C 320 80, 360 90, 480 115 C 600 140, 720 130, 800 190 C 890 260, 880 410, 750 470 C 650 520, 560 540, 460 515 C 340 480, 260 480, 170 435"
-                fill="none"
-                stroke="url(#starlight-glow)"
-                strokeWidth="6"
-                strokeDasharray="10 14"
-                strokeLinecap="round"
-                filter="url(#glow)"
-                className="animated-star-trail"
-              />
-
-              {/* 경로 안내 작은 반짝이 별들 */}
-              {[
-                { cx: 320, cy: 95 },
-                { cx: 640, cy: 140 },
-                { cx: 840, cy: 320 },
-                { cx: 610, cy: 520 },
-                { cx: 300, cy: 470 }
-              ].map((pt, i) => (
-                <circle
-                  key={i}
-                  cx={pt.cx}
-                  cy={pt.cy}
-                  r="5"
-                  fill="#FFF"
-                  filter="url(#glow)"
-                  className="trail-sparkle"
+                <path
+                  d="M 112 76 C 240 110, 288 180, 288 248 C 288 340, 112 360, 112 443 C 112 530, 288 535, 288 616 C 288 705, 112 705, 112 788 C 112 870, 288 880, 288 961"
+                  fill="none"
+                  stroke="url(#starlight-glow-m)"
+                  strokeWidth="5"
+                  strokeDasharray="10 14"
+                  strokeLinecap="round"
+                  filter="url(#glow-m)"
+                  className="animated-star-trail"
                 />
-              ))}
-            </svg>
+
+                {[
+                  { cx: 200, cy: 155 },
+                  { cx: 200, cy: 345 },
+                  { cx: 200, cy: 525 },
+                  { cx: 200, cy: 705 },
+                  { cx: 200, cy: 875 }
+                ].map((pt, i) => (
+                  <circle
+                    key={i}
+                    cx={pt.cx}
+                    cy={pt.cy}
+                    r="4"
+                    fill="#FFF"
+                    filter="url(#glow-m)"
+                    className="trail-sparkle"
+                  />
+                ))}
+              </svg>
+            ) : (
+              <svg
+                className="map-adventure-paths"
+                viewBox="0 0 1000 650"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="starlight-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FCD34D" stopOpacity="0.9" />
+                    <stop offset="35%" stopColor="#A78BFA" stopOpacity="0.8" />
+                    <stop offset="70%" stopColor="#38BDF8" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="#F472B6" stopOpacity="0.9" />
+                  </linearGradient>
+
+                  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="6" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+
+                <path
+                  d="M 170 140 C 320 80, 360 90, 480 115 C 600 140, 720 130, 800 190 C 890 260, 880 410, 750 470 C 650 520, 560 540, 460 515 C 340 480, 260 480, 170 435"
+                  fill="none"
+                  stroke="url(#starlight-glow)"
+                  strokeWidth="6"
+                  strokeDasharray="10 14"
+                  strokeLinecap="round"
+                  filter="url(#glow)"
+                  className="animated-star-trail"
+                />
+
+                {[
+                  { cx: 320, cy: 95 },
+                  { cx: 640, cy: 140 },
+                  { cx: 840, cy: 320 },
+                  { cx: 610, cy: 520 },
+                  { cx: 300, cy: 470 }
+                ].map((pt, i) => (
+                  <circle
+                    key={i}
+                    cx={pt.cx}
+                    cy={pt.cy}
+                    r="5"
+                    fill="#FFF"
+                    filter="url(#glow)"
+                    className="trail-sparkle"
+                  />
+                ))}
+              </svg>
+            )}
 
             {/* 지도 중앙: 수학별 중심 복원 제단 (Storytelling Landmark) */}
-            <div className="central-star-altar-landmark">
+            <div className="central-star-altar-landmark" style={isMobile ? { left: "50%", top: "32%" } : { left: "47%", top: "44%" }}>
               <div className="altar-orb">
                 <span className="altar-orb-icon">✨</span>
               </div>
@@ -218,7 +395,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({
 
             {/* 6개 모험 지역 거점 노드들 (비대칭 월드맵 배치) */}
             {semesterChapters.map((chapter, index) => {
-              const coords = NODE_COORDINATES[index] || { left: 50, top: 50 };
+              const coords = nodeCoords[index] || { left: 50, top: 50 };
               const prog = profile.chapterProgress[chapter.id];
               const isCompleted = prog?.completed;
               const isCurrent = chapter.id === currentTargetId;
@@ -256,9 +433,17 @@ export const MapScreen: React.FC<MapScreenProps> = ({
                   <div
                     className="landmark-island-body"
                     style={{
-                      borderColor: isCompleted ? '#F59E0B' : isCurrent ? chapter.color : 'rgba(255,255,255,0.4)',
-                      boxShadow: isCompleted
+                      borderColor: prog?.hasStarPiece
+                        ? '#F59E0B'
+                        : isCompleted
+                        ? '#818CF8'
+                        : isCurrent
+                        ? chapter.color
+                        : 'rgba(255,255,255,0.4)',
+                      boxShadow: prog?.hasStarPiece
                         ? '0 10px 25px rgba(245, 158, 11, 0.4), 0 0 20px #FBBF24'
+                        : isCompleted
+                        ? '0 10px 25px rgba(99, 102, 241, 0.35)'
                         : isCurrent
                         ? `0 12px 30px ${chapter.color}55, 0 0 25px ${chapter.color}`
                         : '0 8px 20px rgba(0,0,0,0.25)',
@@ -278,7 +463,11 @@ export const MapScreen: React.FC<MapScreenProps> = ({
                       }}
                     >
                       <span className="landmark-emoji">{chapter.icon}</span>
-                      {isCompleted && <span className="landmark-star-seal">⭐</span>}
+                      {prog?.hasStarPiece ? (
+                        <span className="landmark-star-seal">⭐</span>
+                      ) : isCompleted ? (
+                        <span className="landmark-star-seal" title="미션 완주 (기초 다지기 중)">🛡️</span>
+                      ) : null}
                     </div>
 
                     {/* 지역 이름 및 단원 정보 */}
@@ -289,9 +478,20 @@ export const MapScreen: React.FC<MapScreenProps> = ({
 
                     {/* 상태 라벨 */}
                     <div className="landmark-status-ribbon">
-                      {isCompleted ? (
+                      {prog?.hasStarPiece ? (
                         <span className="status-badge-done">
-                          ✨ 별 조각 획득 ({prog?.accuracy}%)
+                          ✨ 별 조각 복원 ({prog?.accuracy}%)
+                        </span>
+                      ) : isCompleted ? (
+                        <span
+                          className="status-badge-done"
+                          style={{
+                            background: '#EEF2FF',
+                            color: '#4F46E5',
+                            borderColor: '#C7D2FE',
+                          }}
+                        >
+                          🛡️ 완주 ({prog?.accuracy}% · 기초 권장)
                         </span>
                       ) : isCurrent ? (
                         <span className="status-badge-current">
@@ -350,9 +550,20 @@ export const MapScreen: React.FC<MapScreenProps> = ({
                     </div>
 
                     <div className="card-action-side">
-                      {isCompleted ? (
+                      {prog?.hasStarPiece ? (
                         <div className="list-star-badge">
-                          ⭐ 별 조각 완료 ({prog?.accuracy}%)
+                          ⭐ 별 조각 복원 ({prog?.accuracy}%)
+                        </div>
+                      ) : isCompleted ? (
+                        <div
+                          className="list-star-badge"
+                          style={{
+                            background: '#EEF2FF',
+                            color: '#4F46E5',
+                            borderColor: '#C7D2FE',
+                          }}
+                        >
+                          🛡️ 완주 ({prog?.accuracy}% · 기초 권장)
                         </div>
                       ) : isCurrent ? (
                         <button className="btn-enter-journey btn-highlight">

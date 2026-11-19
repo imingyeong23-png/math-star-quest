@@ -16,24 +16,22 @@ const AVATARS = [
   { icon: '🧙‍♂️', label: '마법사' },
 ];
 
-export const StartScreen: React.FC<StartScreenProps> = ({ profile, onStart }) => {
-  const [name, setName] = useState(profile.explorerName || '');
-  const [selectedAvatar, setSelectedAvatar] = useState(profile.avatar || '🚀');
+export const StartScreen: React.FC<StartScreenProps> = ({ onStart }) => {
+  // 학생별 1회 탐험 세션 원칙: 이전 학생의 이름이 노출되지 않도록 항상 빈 값으로 시작
+  const [name, setName] = useState('');
+  const [selectedAvatar, setSelectedAvatar] = useState('🚀');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleStart = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setErrorMsg('탐험가 이름을 입력해 주세요! (예: 민경, 별빛이)');
+      setErrorMsg('멋진 탐험가 별명을 입력해 주세요! (예: 민경, 별빛이, 우주용사)');
       return;
     }
     sounds.playClick();
     onStart(trimmed, selectedAvatar);
   };
-
-  const hasHistory = Object.keys(profile.chapterProgress).length > 0;
-  const starCount = Object.values(profile.chapterProgress).filter(p => p.hasStarPiece).length;
 
   return (
     <div className="start-screen-container">
@@ -48,7 +46,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ profile, onStart }) =>
 
       <div className="start-card">
         <div className="title-area">
-          <div className="logo-badge">초등 2학년 2022 개정 수학 모험</div>
+          <div className="logo-badge">초등 2학년 2022 개정 맞춤형 스토리텔링 수학 웹앱</div>
           <h1 className="main-title">
             <span className="title-icon">🌟</span> 수학별 탐험대
           </h1>
@@ -57,6 +55,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ profile, onStart }) =>
           </p>
         </div>
 
+        {/* 판타지 마스코트 안내 */}
         <div className="story-intro-bubble">
           <div className="mascot-face">🪐</div>
           <div className="bubble-text">
@@ -65,29 +64,47 @@ export const StartScreen: React.FC<StartScreenProps> = ({ profile, onStart }) =>
           </div>
         </div>
 
-        {hasHistory && (
-          <div className="saved-history-banner">
-            <span>🎉 반가워요, <strong>{profile.explorerName}</strong> 탐험가님!</span>
-            <span className="saved-stars">모은 별 조각: {starCount} / 12개</span>
+        {/* 1. 개인정보 보호 안내 (초등 2학년 맞춤형 문구) */}
+        <div className="session-notice-box privacy-notice-card">
+          <span className="notice-icon">🛡️</span>
+          <div className="notice-content">
+            <strong>개인정보 안심 보호 약속</strong>
+            <p>
+              우리 수학별은 어린이의 소중한 개인정보를 지켜요! 진짜 이름이나 학번 대신,
+              나만의 멋진 <strong>별명</strong>(예: 별빛이, 우주용사, 번개대원)을 적어주세요.
+            </p>
           </div>
-        )}
+        </div>
+
+        {/* 2. 학생별 1회 탐험 세션 운영 방식 안내 */}
+        <div className="session-notice-box session-rule-card">
+          <span className="notice-icon">🎒</span>
+          <div className="notice-content">
+            <strong>학생별 1회 탐험 세션 안내</strong>
+            <p>
+              수학별 탐험대는 안전한 1회 모험으로 운영돼요. 창을 닫거나 새로고침하면 다음 친구를 위해
+              기록이 초기화되니, 이번 탐험 동안 힘을 내어 12개의 별 조각을 모아봐요!
+            </p>
+          </div>
+        </div>
 
         <form onSubmit={handleStart} className="explorer-form">
           <div className="form-group">
             <label className="form-label" htmlFor="explorer-name-input">
-              탐험가 이름 (또는 별명)을 적어주세요
+              탐험가 별명을 적어주세요 (실명 불필요)
             </label>
             <input
               id="explorer-name-input"
               type="text"
               className="name-input"
-              placeholder="예: 민경 탐험가, 별빛이"
+              placeholder="예: 별빛대원, 번개용사, 민경이"
               value={name}
               maxLength={10}
               onChange={e => {
                 setName(e.target.value);
                 if (errorMsg) setErrorMsg('');
               }}
+              autoFocus
             />
             {errorMsg && <p className="error-text">{errorMsg}</p>}
           </div>
@@ -114,12 +131,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({ profile, onStart }) =>
           </div>
 
           <button type="submit" className="btn-primary-large pulse-animation">
-            <span>✨ {hasHistory ? '이어서 탐험하기' : '수학별 탐험 시작하기!'} 🚀</span>
+            <span>✨ 수학별 탐험 시작하기! 🚀</span>
           </button>
         </form>
 
         <div className="footer-credits">
-          <span>초등학교 2학년 1·2학기 수학과 교육과정 기반</span>
+          <span>2022 개정 수학과 교육과정 기반 · 교육학과 박사과정 이민경 (2023010859)</span>
         </div>
       </div>
     </div>

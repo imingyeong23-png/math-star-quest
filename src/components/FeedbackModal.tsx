@@ -3,6 +3,8 @@ import confetti from 'canvas-confetti';
 import { Problem } from '../types';
 import { sounds } from '../utils/audio';
 import { speakKorean } from '../utils/speech';
+import { getSimilarProblem } from '../data/similarProblems';
+import { VisualAid } from './VisualAid';
 
 interface FeedbackModalProps {
   isCorrect: boolean;
@@ -30,6 +32,13 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [showExplanation, setShowExplanation] = useState(false);
   const [praiseText, setPraiseText] = useState('');
 
+  // PRD 핵심 기능 ④ 오답·유사문제 학습 모드
+  const similarProblem = getSimilarProblem(problem.id);
+  const [isSimilarMode, setIsSimilarMode] = useState(false);
+  const [similarSelectedOption, setSimilarSelectedOption] = useState<string | null>(null);
+  const [similarTextAnswer, setSimilarTextAnswer] = useState<string>('');
+  const [similarSolved, setSimilarSolved] = useState<boolean | null>(null);
+
   useEffect(() => {
     if (isCorrect) {
       sounds.playCorrect();
@@ -51,6 +60,59 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       }
     }
   }, [isCorrect]);
+
+  // Handle similar problem checking
+  const handleCheckSimilar = () => {
+    if (!similarProblem) return;
+    const rawAnswer = similarProblem.type === 'choice' ? similarSelectedOption : similarTextAnswer;
+    if (!rawAnswer || rawAnswer.trim().length === 0) return;
+
+    const cleanStr = (s: string) => {
+      let cleaned = s.replace(/[\s,:;]/g, '').toLowerCase();
+      if (similarProblem.unit) {
+        cleaned = cleaned.replace(new RegExp(similarProblem.unit.toLowerCase(), 'g'), '');
+      }
+      return cleaned;
+    };
+
+    const normChild = cleanStr(rawAnswer);
+    const normExpected = cleanStr(similarProblem.answer);
+
+    const correct =
+      normChild === normExpected ||
+      (similarProblem.displayAnswer && cleanStr(similarProblem.displayAnswer) === normChild) ||
+      normChild === cleanStr(similarProblem.answer.replace(/[^\d가-힣a-z]/gi, ''));
+
+    if (correct) {
+      sounds.playCorrect();
+      setSimilarSolved(true);
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 },
+      });
+      if (ttsEnabled) {
+        speakKorean('와! 풀이를 보고 유사 문제를 완벽하게 해결했어요!');
+      }
+    } else {
+      sounds.playWrong();
+      setSimilarSolved(false);
+      if (ttsEnabled) {
+        speakKorean('천천히 다시 한번 풀어볼까요?');
+      }
+    }
+  };
+
+  const handleKeypadPress = (val: string) => {
+    sounds.playClick();
+    if (val === 'backspace') {
+      setSimilarTextAnswer(prev => prev.slice(0, -1));
+    } else if (val === 'clear') {
+      setSimilarTextAnswer('');
+    } else {
+      setSimilarTextAnswer(prev => prev + val);
+    }
+  };
 
   return (
     <div className="feedback-modal-overlay">
@@ -77,6 +139,153 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             >
               다음 문제로 가기 ➡️
             </button>
+          </div>
+        ) : isSimilarMode && similarProblem ? (
+          /* PRD Feature: Similar Problem Interactive Challenge View */
+          <div className="feedback-content similar-problem-content">
+            <div className="similar-header-badge">
+              <span>✨ 같은 개념 유사 문제 도전 (PRD 핵심 연계)</span>
+            </div>
+            <h3 className="similar-title">풀이를 보고 배운 개념을 다시 확인해 볼까요?</h3>
+            <p className="similar-story-cue">{similarProblem.storyContext}</p>
+            
+            <div className="similar-question-box">
+              <h4 className="similar-question-text">{similarProblem.question}</h4>
+              {similarProblem.visual && <VisualAid data={similarProblem.visual} />}
+
+              {similarProblem.type === 'choice' && similarProblem.options ? (
+                <div className="options-grid" style={{ marginTop: '14px' }}>
+                  {similarProblem.options.map((opt, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`option-btn ${similarSelectedOption === opt ? 'selected' : ''}`}
+                      onClick={() => {
+                        sounds.playClick();
+                        setSimilarSelectedOption(opt);
+                        setSimilarSolved(null);
+                      }}
+                    >
+                      <span className="option-num-badge">{i + 1}</span>
+                      <span className="option-text">{opt}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="subjective-input-area" style={{ marginTop: '14px' }}>
+                  <div className="number-input-row">
+                    <span className="input-prompt-label">내가 생각한 정답:</span>
+                    <input
+                      type="text"
+                      className="big-number-input"
+                      placeholder="숫자 입력"
+                      value={similarTextAnswer}
+                      onChange={e => {
+                        setSimilarTextAnswer(e.target.value);
+                        setSimilarSolved(null);
+                      }}
+                      autoFocus
+                    />
+                    {similarProblem.unit && (
+                      <span className="input-unit">{similarProblem.unit}</span>
+                    )}
+                  </div>
+
+                  <div className="onscreen-keypad">
+                    <div className="keypad-row">
+                      {['1', '2', '3', '4', '5'].map(num => (
+                        <button
+                          key={num}
+                          type="button"
+                          className="keypad-btn"
+                          onClick={() => handleKeypadPress(num)}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="keypad-row">
+                      {['6', '7', '8', '9', '0'].map(num => (
+                        <button
+                          key={num}
+                          type="button"
+                          className="keypad-btn"
+                          onClick={() => handleKeypadPress(num)}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="keypad-row keypad-actions-row">
+                      <button
+                        type="button"
+                        className="keypad-btn keypad-func"
+                        onClick={() => handleKeypadPress('clear')}
+                      >
+                        지우기
+                      </button>
+                      <button
+                        type="button"
+                        className="keypad-btn keypad-func"
+                        onClick={() => handleKeypadPress('backspace')}
+                      >
+                        ⌫ 지우기
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {similarSolved === true && (
+                <div className="similar-success-banner">
+                  🎉 정답입니다! 풀이를 통해 개념을 완벽히 이해했어요! ⭐
+                </div>
+              )}
+              {similarSolved === false && (
+                <div className="similar-retry-banner">
+                  아직 조금 아쉬워요! 다시 한번 천천히 계산해 볼까요?
+                </div>
+              )}
+            </div>
+
+            <div className="similar-actions-row">
+              {similarSolved === true ? (
+                <button
+                  type="button"
+                  className="btn-next-question pulse-animation"
+                  onClick={() => {
+                    sounds.playClick();
+                    onNext();
+                  }}
+                >
+                  멋져요! 다음 문제로 가기 ➡️
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-submit-answer"
+                  onClick={handleCheckSimilar}
+                  disabled={
+                    similarProblem.type === 'choice'
+                      ? !similarSelectedOption
+                      : similarTextAnswer.trim().length === 0
+                  }
+                >
+                  유사 문제 정답 확인하기 ✨
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="btn-back-feedback"
+                onClick={() => {
+                  sounds.playClick();
+                  setIsSimilarMode(false);
+                }}
+              >
+                ⬅️ 원래 문제 풀이로 돌아가기
+              </button>
+            </div>
           </div>
         ) : (
           /* Wrong Answer View */
@@ -116,8 +325,25 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   onRetry();
                 }}
               >
-                🔄 다시 풀어보기
+                🔄 이 문제 다시 풀어보기
               </button>
+
+              {/* PRD 핵심 요구사항: 풀이 확인 후 같은 개념의 유사 문제 제공 */}
+              {similarProblem && (
+                <button
+                  type="button"
+                  className="btn-try-similar-action pulse-animation"
+                  onClick={() => {
+                    sounds.playClick();
+                    setIsSimilarMode(true);
+                    setSimilarSolved(null);
+                    setSimilarSelectedOption(null);
+                    setSimilarTextAnswer('');
+                  }}
+                >
+                  ✨ 같은 개념 유사 문제 도전하기
+                </button>
+              )}
 
               {!showHint && (
                 <button
@@ -162,3 +388,4 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     </div>
   );
 };
+

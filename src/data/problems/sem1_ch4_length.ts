@@ -70,13 +70,21 @@ export const sem1Ch4Problems: Problem[] = [
     chapterId: 'sem1-ch4',
     level: 'basic',
     type: 'number',
-    unit: '번',
-    storyContext: '지우개로 측정한 물건 길이 비교!',
-    question: '지우개로 물건 길이를 재었더니 젓가락은 5번, 성냥은 1번, 오이는 7번이었습니다. 길이가 가장 긴 물건(오이)은 지우개로 몇 번일까요? (숫자만 쓰세요)',
-    answer: '7',
-    displayAnswer: '7번',
-    hint: '오이는 지우개로 몇 번인지 문제에서 찾아보세요.',
-    explanation: '길이가 가장 긴 물건은 오이로 지우개로 7번입니다.'
+    unit: 'cm',
+    storyContext: '탐험선 수리에 필요한 마법 테이프 길이 비교!',
+    question: '수학별 탐험선에 필요한 파란색 테이프는 14cm이고, 빨간색 테이프는 9cm입니다. 파란색 테이프는 빨간색 테이프보다 몇 cm 더 길까요? (숫자만 쓰세요)',
+    visual: {
+      type: 'table',
+      tableHeaders: ['테이프 종류', '파란색 테이프', '빨간색 테이프'],
+      tableRows: [
+        ['길이', '14cm', '9cm']
+      ],
+      caption: '탐험선 수리에 사용할 마법 테이프의 길이'
+    },
+    answer: '5',
+    displayAnswer: '5cm (14 - 9 = 5cm)',
+    hint: '파란색 테이프(14cm)의 길이에서 빨간색 테이프(9cm)의 길이를 빼보세요. (14 - 9 = ?)',
+    explanation: '파란색 테이프(14cm)에서 빨간색 테이프(9cm)를 빼면 14 - 9 = 5cm입니다. 따라서 파란색 테이프가 5cm 더 깁니다.'
   },
 
   // 도전 문제

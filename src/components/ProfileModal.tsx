@@ -7,6 +7,13 @@ interface ProfileModalProps {
   onClose: () => void;
   onResetData: () => void;
   onOpenWrongAll: () => void;
+  isSem1Master?: boolean;
+  onOpenSem1Ending?: () => void;
+  isSem2Master?: boolean;
+  onOpenSem2Ending?: () => void;
+  isGrandMaster?: boolean;
+  onOpenGrandEnding?: () => void;
+  onOpenCertificate?: () => void;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -14,6 +21,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onClose,
   onResetData,
   onOpenWrongAll,
+  isSem1Master,
+  onOpenSem1Ending,
+  isSem2Master,
+  onOpenSem2Ending,
+  isGrandMaster,
+  onOpenGrandEnding,
+  onOpenCertificate,
 }) => {
   const starPiecesCount = Object.values(profile.chapterProgress).filter(p => p.hasStarPiece).length;
   const completedCount = Object.values(profile.chapterProgress).filter(p => p.completed).length;
@@ -101,7 +115,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     <span className="row-status">
                       {isDone ? (
                         <>
-                          <span className="text-done">완료 ({prog.accuracy}%)</span>
+                          <span className="text-done">
+                            {prog.hasStarPiece ? '⭐ 별 조각 복원' : '🛡️ 완주 (기초)'} ({prog.accuracy}%)
+                          </span>
                           {prog.levelDiagnosed === 'challenge' && <span className="chip-c">도전</span>}
                           {prog.levelDiagnosed === 'growth' && <span className="chip-g">성장</span>}
                           {prog.levelDiagnosed === 'foundation' && <span className="chip-f">기초</span>}
@@ -118,6 +134,46 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {/* Actions */}
           <div className="profile-footer-actions">
+            {isGrandMaster && onOpenGrandEnding && (
+              <button
+                type="button"
+                className="btn-replay-grand-ending pulse-animation"
+                onClick={onOpenGrandEnding}
+                title="수학별 전체 복원 최종 그랜드 엔딩 다시 보기"
+              >
+                🌌 수학별 최종 엔딩 다시 보기
+              </button>
+            )}
+            {isGrandMaster && onOpenCertificate && (
+              <button
+                type="button"
+                className="btn-view-cert"
+                onClick={onOpenCertificate}
+                title="나의 탐험 수료증 보기 및 인쇄"
+              >
+                📜 나의 탐험 수료증 보기
+              </button>
+            )}
+            {isSem2Master && onOpenSem2Ending && (
+              <button
+                type="button"
+                className="btn-replay-sem2-ending pulse-animation"
+                onClick={onOpenSem2Ending}
+                title="2학기 환상의 코스모스 완료 엔딩 다시 보기"
+              >
+                🌟 2학기 완료 엔딩 다시 보기
+              </button>
+            )}
+            {isSem1Master && onOpenSem1Ending && (
+              <button
+                type="button"
+                className="btn-replay-sem1-ending pulse-animation"
+                onClick={onOpenSem1Ending}
+                title="1학기 특별 대단원 엔딩 다시 보기"
+              >
+                ✨ 1학기 특별 엔딩 극장 다시 보기
+              </button>
+            )}
             {allWrongIds.length > 0 && (
               <button type="button" className="btn-wrong-all" onClick={onOpenWrongAll}>
                 ✏️ 전체 틀린 문제 모아보기 ({allWrongIds.length}개)
