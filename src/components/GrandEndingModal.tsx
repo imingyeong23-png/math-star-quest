@@ -99,10 +99,10 @@ export const GrandEndingModal: React.FC<GrandEndingModalProps> = ({
   return (
     <div className="modal-overlay grand-ending-overlay">
       <div className="grand-ending-card">
-        {/* Header with Title and Stepper */}
+        {/* 1. Header with Title and Close Button (Fixed Top) */}
         <div className="grand-ending-header">
-          <div className="header-meta">
-            <span className="grand-ending-badge">🌌 수학별 전체 복원 그랜드 엔딩</span>
+          <div className="grand-ending-title-group">
+            <span className="grand-ending-badge">🌌 전설의 그랜드 엔딩</span>
             <h2 className="grand-ending-main-title">「수학별 탐험대: 열두 별의 기적」</h2>
           </div>
           <button className="btn-modal-close" onClick={onClose} aria-label="닫기">
@@ -110,27 +110,42 @@ export const GrandEndingModal: React.FC<GrandEndingModalProps> = ({
           </button>
         </div>
 
-        {/* 5-Step Stepper Indicators */}
-        <div className="ending-stepper-row">
-          {sceneTitles.map((title, idx) => {
-            const stepNum = idx + 1;
-            const isPassed = stepNum < currentScene;
-            const isCurrent = stepNum === currentScene;
-            return (
-              <div
-                key={stepNum}
-                className={`step-bubble ${isCurrent ? 'active' : ''} ${isPassed ? 'completed' : ''}`}
-                onClick={() => setCurrentScene(stepNum)}
-                title={title}
-              >
-                <span className="step-num">{stepNum}</span>
-                <span className="step-label">{title}</span>
-              </div>
-            );
-          })}
+        {/* 2. Scene Stepper Indicators (Fixed Subheader) */}
+        <div className="grand-ending-stepper-wrap">
+          <div className="grand-ending-stepper-info">
+            <span className="current-scene-badge">
+              제{currentScene}장 · {sceneTitles[currentScene - 1]}
+            </span>
+            <span className="current-scene-counter">
+              {currentScene} / {totalScenes} 장면
+            </span>
+          </div>
+          <div className="grand-ending-dots-row">
+            {sceneTitles.map((title, idx) => {
+              const step = idx + 1;
+              const isActive = step === currentScene;
+              const isDone = step < currentScene;
+              return (
+                <button
+                  key={step}
+                  type="button"
+                  className={`grand-step-dot ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
+                  onClick={() => {
+                    sounds.playClick();
+                    setCurrentScene(step);
+                  }}
+                  title={`제${step}장: ${title}`}
+                  aria-label={`제${step}장: ${title}`}
+                >
+                  <span className="dot-num">{step}</span>
+                  <span className="dot-label">{title}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Scene Body */}
+        {/* 3. Scrollable Scene Body (Flexible Middle with High Contrast) */}
         <div className="grand-scene-body">
           {/* ========================================================= */}
           {/* SCENE 1: 마지막 별 조각의 귀환                             */}
@@ -691,20 +706,20 @@ export const GrandEndingModal: React.FC<GrandEndingModalProps> = ({
           )}
         </div>
 
-        {/* Footer Navigation (Scenes 1~4) */}
-        {currentScene < totalScenes && (
-          <div className="grand-ending-footer">
-            <button
-              type="button"
-              className="btn-scene-nav btn-scene-prev"
-              onClick={handlePrev}
-              disabled={currentScene === 1}
-            >
-              ⬅️ 이전 이야기
-            </button>
-            <span className="scene-counter-pill">
-              {currentScene} / {totalScenes} 장면
-            </span>
+        {/* 4. Footer Navigation (Fixed Bottom - Available on All Scenes) */}
+        <div className="grand-ending-footer">
+          <button
+            type="button"
+            className="btn-scene-nav btn-scene-prev"
+            onClick={handlePrev}
+            disabled={currentScene === 1}
+          >
+            ⬅️ 이전 이야기
+          </button>
+          <span className="scene-counter-pill">
+            제 {currentScene} 장 / 총 {totalScenes} 장
+          </span>
+          {currentScene < totalScenes ? (
             <button
               type="button"
               className="btn-scene-nav btn-scene-next pulse-animation"
@@ -712,8 +727,16 @@ export const GrandEndingModal: React.FC<GrandEndingModalProps> = ({
             >
               다음 이야기 ➡️
             </button>
-          </div>
-        )}
+          ) : (
+            <button
+              type="button"
+              className="btn-scene-nav btn-scene-cert pulse-animation"
+              onClick={onOpenCertificate}
+            >
+              📜 나의 수료증 보기 ➡️
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

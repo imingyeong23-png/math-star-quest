@@ -103,7 +103,12 @@ export const sem1Ch1Problems: Problem[] = [
     type: 'number',
     unit: '',
     storyContext: '★도전 미션★ 숫자 카드로 가장 큰 수 만들기!',
-    question: '숫자 카드 [ 3, 8, 5 ]를 한 번씩만 사용하여 만들 수 있는 가장 큰 세 자리 수는 무엇일까요? (숫자로 쓰세요)',
+    question: '다음 수 카드 3장을 한 번씩만 사용하여 만들 수 있는 가장 큰 세 자리 수는 무엇일까요? (숫자로 쓰세요)',
+    visual: {
+      type: 'number_cards',
+      cards: ['3', '8', '5'],
+      caption: '수 카드'
+    },
     answer: '853',
     displayAnswer: '853',
     hint: '가장 큰 숫자 8을 백의 자리에, 그 다음 큰 5를 십의 자리에 놓으세요.',

@@ -48,6 +48,7 @@ export function getDefaultProfile(): UserProfile {
     sem1SpecialEndingAchieved: false,
     sem2SpecialEndingAchieved: false,
     grandEndingAchieved: false,
+    servedProblemHistory: {},
     createdAt: now,
     updatedAt: now,
     soundEnabled: true,
@@ -348,7 +349,7 @@ export function loadSampleEvaluationData(): UserProfile {
 
   const sampleProfile: UserProfile = {
     sessionId: 'session_demo_evaluation_sample',
-    explorerName: '별빛탐험가 민경 (시연용)',
+    explorerName: '별빛탐험가 별이 (시연용)',
     avatar: '🌟',
     selectedSemester: 1,
     chapterProgress: sampleProgress,
@@ -356,6 +357,7 @@ export function loadSampleEvaluationData(): UserProfile {
     sem1SpecialEndingAchieved: false,
     sem2SpecialEndingAchieved: false,
     grandEndingAchieved: false,
+    servedProblemHistory: {},
     createdAt: now,
     updatedAt: now,
     soundEnabled: true,
@@ -555,7 +557,7 @@ export function loadSampleGrandMasterData(): UserProfile {
 
   return {
     sessionId: 'session_demo_grand_master',
-    explorerName: '별빛탐험가 민경',
+    explorerName: '별빛탐험가 별이',
     avatar: '🌟',
     selectedSemester: 2,
     chapterProgress: progressMap,
@@ -604,7 +606,7 @@ export function loadSampleSem2MasterData(): UserProfile {
 
   return {
     sessionId: 'session_demo_sem2_master',
-    explorerName: '코스모스 수호자 민경',
+    explorerName: '코스모스 수호자 별이',
     avatar: '🪐',
     selectedSemester: 2,
     chapterProgress: progressMap,
@@ -667,4 +669,35 @@ export function exportSessionForDatabase(profile: UserProfile): string {
     exportedAt: new Date().toISOString(),
     sessionRecord: profile,
   }, null, 2);
+}
+
+/**
+ * 출제 이력 조회: 특정 단원에서 이미 출제되었던 문제 ID 목록 반환
+ */
+export function getServedProblemHistory(profile: UserProfile, chapterId: string): string[] {
+  if (!profile.servedProblemHistory) return [];
+  return profile.servedProblemHistory[chapterId] || [];
+}
+
+/**
+ * 출제 이력 누적: 특정 단원에 새롭게 출제된 문제 ID 목록 추가 및 저장
+ */
+export function recordServedProblemHistory(
+  profile: UserProfile,
+  chapterId: string,
+  newProblemIds: string[]
+): UserProfile {
+  const currentHistory = profile.servedProblemHistory || {};
+  const chapterHistory = currentHistory[chapterId] || [];
+  const updatedHistory = {
+    ...currentHistory,
+    [chapterId]: Array.from(new Set([...chapterHistory, ...newProblemIds])),
+  };
+  const updatedProfile: UserProfile = {
+    ...profile,
+    servedProblemHistory: updatedHistory,
+    updatedAt: new Date().toISOString(),
+  };
+  saveProfile(updatedProfile);
+  return updatedProfile;
 }

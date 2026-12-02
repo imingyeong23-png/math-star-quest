@@ -112,14 +112,15 @@ export const MapScreen: React.FC<MapScreenProps> = ({
           </div>
         </div>
 
-        {/* 상단 우측: 편의 기능 버튼군 */}
+        {/* 상단 우측: 편의 기능 버튼군 (아이콘-텍스트 가로 1열 정렬 HUD) */}
         <div className="status-right-group">
           <button
             className="hud-btn hud-sound"
             onClick={onToggleSound}
             title={profile.soundEnabled ? '효과음 끄기' : '효과음 켜기'}
           >
-            {profile.soundEnabled ? '🔊 효과음' : '🔇 무음'}
+            <span className="hud-btn-icon">{profile.soundEnabled ? '🔊' : '🔇'}</span>
+            <span className="hud-btn-text">{profile.soundEnabled ? '효과음' : '무음'}</span>
           </button>
 
           <button
@@ -127,11 +128,13 @@ export const MapScreen: React.FC<MapScreenProps> = ({
             onClick={() => setViewMode(prev => (prev === 'map' ? 'list' : 'map'))}
             title="지도형 / 목록형 보기 전환"
           >
-            {viewMode === 'map' ? '📜 여정 목록' : '🗺️ 월드맵'}
+            <span className="hud-btn-icon">{viewMode === 'map' ? '📜' : '🗺️'}</span>
+            <span className="hud-btn-text">{viewMode === 'map' ? '여정 목록' : '월드맵'}</span>
           </button>
 
           <button className="hud-btn hud-profile" onClick={onOpenProfile} title="내 탐험 수첩">
-            📜 탐험 수첩
+            <span className="hud-btn-icon">📜</span>
+            <span className="hud-btn-text">탐험 수첩</span>
           </button>
 
           {isGrandMaster && onOpenGrandEnding && (
@@ -140,7 +143,8 @@ export const MapScreen: React.FC<MapScreenProps> = ({
               onClick={onOpenGrandEnding}
               title="수학별 전체 복원 최종 그랜드 엔딩 보기"
             >
-              🌌 최종 엔딩
+              <span className="hud-btn-icon">🌌</span>
+              <span className="hud-btn-text">최종 엔딩</span>
             </button>
           )}
 
@@ -150,7 +154,8 @@ export const MapScreen: React.FC<MapScreenProps> = ({
               onClick={onOpenCertificate}
               title="나의 탐험 수료증 보기 및 인쇄"
             >
-              📜 수료증
+              <span className="hud-btn-icon">📜</span>
+              <span className="hud-btn-text">수료증</span>
             </button>
           )}
 
@@ -160,7 +165,8 @@ export const MapScreen: React.FC<MapScreenProps> = ({
               onClick={onOpenSem2Ending}
               title="2학기 환상의 코스모스 완료 엔딩 보기"
             >
-              🌌 2학기 엔딩 보기
+              <span className="hud-btn-icon">🌌</span>
+              <span className="hud-btn-text">2학기 엔딩 보기</span>
             </button>
           )}
 
@@ -170,19 +176,24 @@ export const MapScreen: React.FC<MapScreenProps> = ({
               onClick={onOpenSem1Ending}
               title="1학기 특별 대단원 엔딩 보기"
             >
-              🌟 1학기 엔딩 보기
+              <span className="hud-btn-icon">☀️</span>
+              <span className="hud-btn-text">1학기 엔딩 보기</span>
             </button>
           )}
+
           <button className="hud-btn hud-teacher" onClick={onOpenTeacher} title="선생님 지도 대시보드">
-            👩‍🏫 선생님 모드
+            <span className="hud-btn-icon">👩‍🏫</span>
+            <span className="hud-btn-text">선생님 모드</span>
           </button>
+
           {onExitSession && (
             <button
               className="hud-btn hud-exit-session"
               onClick={onExitSession}
               title="현재 탐험 종료 및 새로운 학생 시작"
             >
-              🚪 탐험 종료
+              <span className="hud-btn-icon">🚪</span>
+              <span className="hud-btn-text">탐험 종료</span>
             </button>
           )}
         </div>

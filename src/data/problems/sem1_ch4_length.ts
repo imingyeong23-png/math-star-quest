@@ -30,9 +30,11 @@ export const sem1Ch4Problems: Problem[] = [
     question: '1cm 가 7번 들어간 밧줄의 길이는 몇 cm일까요? (숫자만 쓰세요)',
     visual: {
       type: 'ruler',
+      startCm: 0,
       lengthCm: 7,
+      endCm: 7,
       objectName: '마법 밧줄',
-      caption: '0에서 시작하여 7 눈금까지 닿은 밧줄'
+      caption: '자의 눈금으로 잰 밧줄'
     },
     answer: '7',
     displayAnswer: '7cm',
@@ -47,9 +49,17 @@ export const sem1Ch4Problems: Problem[] = [
     unit: 'cm',
     storyContext: '자의 2눈금부터 시작된 마법 못의 길이!',
     question: '자의 2 눈금에서 시작하여 8 눈금에서 끝난 마법 못의 실제 길이는 몇 cm일까요? (숫자만 쓰세요)',
+    visual: {
+      type: 'ruler',
+      startCm: 2,
+      lengthCm: 6,
+      endCm: 8,
+      objectName: '마법 못',
+      caption: '자의 눈금으로 잰 마법 못'
+    },
     answer: '6',
     displayAnswer: '6cm (8 - 2 = 6cm)',
-    hint: '2에서 8까지 1cm가 몇 번 들어가는지 세어보거나, 8에서 2를 빼보세요!',
+    hint: '못의 끝 눈금(8)에서 시작 눈금(2)을 빼거나, 두 눈금 사이에 1cm가 몇 번 들어가는지 세어보세요.',
     explanation: '2부터 8까지는 1cm가 6번 들어가므로 (8 - 2 = 6) 못의 길이는 6cm입니다.'
   },
   {

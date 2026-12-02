@@ -26,7 +26,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart }) => {
     if (e) e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setErrorMsg('멋진 탐험가 별명을 입력해 주세요! (예: 민경, 별빛이, 우주용사)');
+      setErrorMsg('멋진 탐험가 별명을 입력해 주세요! (예: 별이, 별빛이, 우주용사)');
       return;
     }
     sounds.playClick();
@@ -97,7 +97,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart }) => {
               id="explorer-name-input"
               type="text"
               className="name-input"
-              placeholder="예: 별빛대원, 번개용사, 민경이"
+              placeholder="예: 별빛대원, 번개용사, 우주탐험가"
               value={name}
               maxLength={10}
               onChange={e => {

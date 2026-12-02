@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const rootDir = process.cwd();
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(scriptDir, '..');
 const distDir = path.join(rootDir, 'dist');
 const outputDir = path.join(rootDir, '수학별탐험대_제출용');
 const outputHtml = path.join(outputDir, 'index.html');

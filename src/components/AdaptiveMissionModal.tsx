@@ -12,6 +12,8 @@ interface AdaptiveMissionModalProps {
   onFinish: () => void;
   onClose: () => void;
   ttsEnabled: boolean;
+  excludeIds?: string[];
+  wrongProblemIds?: string[];
 }
 
 export const AdaptiveMissionModal: React.FC<AdaptiveMissionModalProps> = ({
@@ -20,8 +22,10 @@ export const AdaptiveMissionModal: React.FC<AdaptiveMissionModalProps> = ({
   onFinish,
   onClose,
   ttsEnabled,
+  excludeIds = [],
+  wrongProblemIds = [],
 }) => {
-  const problems: Problem[] = getAdaptiveProblems(chapter.id, level);
+  const problems: Problem[] = getAdaptiveProblems(chapter.id, level, excludeIds, wrongProblemIds);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);

@@ -135,7 +135,7 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     question: '칠교판(탱그램) 전체 7개 조각 중에서 삼각형 조각은 모두 몇 개일까요? (숫자만 쓰세요)',
     answer: '5',
     displayAnswer: '5개',
-    hint: '칠교판은 큰 삼각형 2개, 중간 삼각형 1개, 작은 삼각형 2개, 정사각형 1개, 평행사변형 1개로 되어 있어요.',
+    hint: '칠교판은 큰 삼각형 2개, 중간 삼각형 1개, 작은 삼각형 2개, 사각형 2개로 되어 있어요.',
     explanation: '칠교판 7개 조각 중 삼각형 조각은 크고 작은 것을 합쳐 모두 5개입니다.'
   },
   'sem1-ch2-b4': {
@@ -163,6 +163,24 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     displayAnswer: '5개',
     hint: '오각형은 변의 수와 꼭짓점의 수가 같아요.',
     explanation: '오각형은 변이 5개, 꼭짓점도 5개입니다.'
+  },
+  'sem1-ch2-b9': {
+    id: 'sem1-ch2-b9-sim',
+    chapterId: 'sem1-ch2',
+    level: 'basic',
+    type: 'number',
+    unit: '개',
+    storyContext: '✨[유사 문제] 크고 작은 사각형 모두 찾기!',
+    question: '그림과 같이 크기가 같은 정사각형 4개를 붙였습니다. 그려진 선을 따라 찾을 수 있는 크고 작은 사각형은 모두 몇 개인가요? (숫자로 쓰세요.)',
+    visual: {
+      type: 'shapes',
+      shapeType: 'grid_2x2',
+      caption: '크기가 같은 정사각형 4개를 붙인 모양'
+    },
+    answer: '9',
+    displayAnswer: '9개',
+    hint: '작은 정사각형 두 개를 붙여서 만들 수 있는 사각형도 찾아보세요.',
+    explanation: '① 작은 정사각형 4개\n② 가로로 2개를 붙인 직사각형 2개\n③ 세로로 2개를 붙인 직사각형 2개\n④ 전체 큰 정사각형 1개\n4 + 2 + 2 + 1 = 9개입니다.'
   },
 
   // ==========================================
@@ -242,6 +260,14 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     unit: 'cm',
     storyContext: '✨[유사 문제] 자로 색연필의 길이 재기!',
     question: '자의 0 눈금에 색연필 한쪽 끝을 맞추었더니 다른 쪽 끝이 6을 가리켰습니다. 색연필의 길이는 몇 cm일까요? (숫자만 쓰세요)',
+    visual: {
+      type: 'ruler',
+      startCm: 0,
+      lengthCm: 6,
+      endCm: 6,
+      objectName: '색연필',
+      caption: '자 위의 색연필'
+    },
     answer: '6',
     displayAnswer: '6cm',
     hint: '0 눈금부터 시작했으므로 다른 쪽 끝의 눈금이 바로 물건의 길이예요.',
@@ -255,9 +281,17 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     unit: 'cm',
     storyContext: '✨[유사 문제] 중간 눈금부터 잰 길이!',
     question: '클립의 한쪽 끝이 눈금 3cm에 있고, 다른 쪽 끝이 11cm에 있습니다. 클립의 실제 길이는 몇 cm일까요? (숫자만 쓰세요)',
+    visual: {
+      type: 'ruler',
+      startCm: 3,
+      lengthCm: 8,
+      endCm: 11,
+      objectName: '클립',
+      caption: '자 위의 클립'
+    },
     answer: '8',
     displayAnswer: '8cm (11 - 3 = 8)',
-    hint: '끝 눈금에서 시작 눈금을 빼면 돼요: 11 - 3 = ?',
+    hint: '끝 눈금(11)에서 시작 눈금(3)을 빼거나, 두 눈금 사이의 칸수를 세어보세요.',
     explanation: '11 - 3 = 8이므로 클립의 길이는 8cm입니다.'
   },
   'sem1-ch4-b3': {
@@ -354,10 +388,16 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     type: 'number',
     unit: '명',
     storyContext: '✨[유사 문제] 가장 많은 것과 적은 것의 차!',
-    question: '위 계절 조사에서 가장 많은 학생이 좋아하는 여름(8명)과 가장 적은 겨울(4명)의 학생 수 차이는 몇 명일까요? (숫자만 쓰세요)',
+    question: '위 계절 조사 표를 보고, 가장 많은 학생이 좋아하는 계절과 가장 적은 학생이 좋아하는 계절의 학생 수 차이는 몇 명인지 구하세요. (숫자만 쓰세요)',
+    visual: {
+      type: 'table',
+      tableHeaders: ['계절', '봄', '여름', '가을', '겨울', '합계'],
+      tableRows: [['학생 수(명)', 6, 8, 5, 4, 23]],
+      caption: '좋아하는 계절별 학생 수'
+    },
     answer: '4',
     displayAnswer: '4명 (8 - 4 = 4)',
-    hint: '8에서 4를 빼보세요: 8 - 4 = ?',
+    hint: '가장 많은 여름(8명)에서 가장 적은 겨울(4명)을 빼보세요: 8 - 4 = ?',
     explanation: '8 - 4 = 4명이 차이 납니다.'
   },
   'sem1-ch5-b5': {
@@ -748,26 +788,41 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     chapterId: 'sem2-ch5',
     level: 'basic',
     type: 'number',
-    unit: '개',
-    storyContext: '✨[유사 문제] 표의 합계 구하기!',
-    question: '딸기 6개, 귤 8개, 사과 5개가 있습니다. 과일은 모두 몇 개일까요? (숫자만 쓰세요)',
-    answer: '19',
-    displayAnswer: '19개 (6 + 8 + 5 = 19)',
-    hint: '세 수를 차례대로 더해보세요: 6 + 8 = 14, 14 + 5 = ?',
-    explanation: '6 + 8 + 5 = 19개입니다.'
+    unit: '명',
+    storyContext: '✨[유사 문제] 표를 보고 전체 합계 구하기!',
+    question: '다음 표를 보고, 조사에 참여한 학생은 모두 몇 명인지 합계를 구하세요. (숫자만 쓰세요)',
+    visual: {
+      type: 'table',
+      tableHeaders: ['취미', '운동', '독서', '게임', '음악', '합계'],
+      tableRows: [
+        ['학생 수(명)', 5, 4, 6, 5, '빈칸']
+      ],
+      caption: '찬희네 반 학생들의 취미별 학생 수'
+    },
+    answer: '20',
+    displayAnswer: '20명 (5 + 4 + 6 + 5 = 20)',
+    hint: '각 취미별 학생 수를 모두 더해 보세요: 5 + 4 + 6 + 5 = ?',
+    explanation: '5 + 4 + 6 + 5 = 20명이므로 전체 학생 수는 20명입니다.'
   },
   'sem2-ch5-b2': {
     id: 'sem2-ch5-b2-sim',
     chapterId: 'sem2-ch5',
     level: 'basic',
     type: 'choice',
-    storyContext: '✨[유사 문제] O 그래프에서 가장 많은 항목 찾기!',
-    question: '좋아하는 운동 조사 그래프에서 축구 O 7개, 줄넘기 O 5개, 피구 O 4개였습니다. 가장 많은 학생이 좋아하는 운동은 무엇일까요?',
-    options: ['축구', '줄넘기', '피구', '모두 같다'],
+    storyContext: '✨[유사 문제] 그래프에서 가장 많은 항목 찾기!',
+    question: '다음 그래프를 보고, 가장 많은 학생이 좋아하는 운동은 무엇인지 고르세요.',
+    visual: {
+      type: 'graph',
+      graphLabels: ['축구', '농구', '수영', '배드민턴'],
+      graphCounts: [6, 3, 5, 4],
+      graphMax: 7,
+      caption: '좋아하는 운동별 학생 수 (○ 1개 = 1명)'
+    },
+    options: ['축구', '농구', '수영', '배드민턴'],
     answer: '축구',
-    displayAnswer: '축구 (O가 7개로 가장 많아요)',
-    hint: 'O의 개수가 가장 높이 쌓여 있는 운동을 찾으세요!',
-    explanation: '축구의 O 개수가 7개로 가장 높으므로 가장 많은 학생이 좋아합니다.'
+    displayAnswer: '축구 (6명으로 가장 많음)',
+    hint: '동그라미(○)가 가장 높게 쌓여 있는 운동 종목을 찾으세요.',
+    explanation: '축구의 동그라미가 6개로 가장 높이 쌓여 있으므로 가장 많은 학생이 좋아합니다.'
   },
   'sem2-ch5-b3': {
     id: 'sem2-ch5-b3-sim',
@@ -775,38 +830,53 @@ export const SIMILAR_PROBLEMS: Record<string, Problem> = {
     level: 'basic',
     type: 'choice',
     storyContext: '✨[유사 문제] 그래프의 장점 알기!',
-    question: '어느 항목이 가장 많고 적은지 한눈에 쉽게 비교하고 싶을 때 더 편리한 방법은 무엇일까요?',
-    options: ['그래프', '줄글로 쓰기', '말로만 전하기', '비밀로 하기'],
-    answer: '그래프',
-    displayAnswer: '그래프',
-    hint: 'O가 길게 그려진 모습을 보면 어느 것이 가장 많은지 바로 알 수 있어요!',
-    explanation: '그래프는 수량의 많고 적음을 한눈에 쉽게 비교할 수 있는 장점이 있습니다.'
+    question: '조사한 자료를 그래프로 나타내었을 때 가장 편리한 점은 무엇일까요?',
+    options: ['어느 것이 가장 많고 적은지 한눈에 알기 쉽다', '전체 합계를 바로 읽을 수 있다', '조사한 사람의 이름을 알 수 있다', '날짜와 시간을 알 수 있다'],
+    answer: '어느 것이 가장 많고 적은지 한눈에 알기 쉽다',
+    displayAnswer: '어느 것이 가장 많고 적은지 한눈에 알기 쉽다',
+    hint: '동그라미(○)의 높낮이를 보면 어느 것이 많고 적은지 한눈에 쉽게 비교할 수 있어요.',
+    explanation: '그래프는 항목별 수량의 많고 적음을 한눈에 쉽게 비교할 수 있는 장점이 있습니다.'
   },
   'sem2-ch5-b4': {
     id: 'sem2-ch5-b4-sim',
     chapterId: 'sem2-ch5',
     level: 'basic',
     type: 'number',
-    unit: '표',
-    storyContext: '✨[유사 문제] 가장 많은 것과 적은 것의 차 구하기!',
-    question: '축구(7표)와 피구(4표)의 표 차이는 몇 표일까요? (숫자만 쓰세요)',
+    unit: '명',
+    storyContext: '✨[유사 문제] 그래프를 보고 두 항목의 차 구하기!',
+    question: '다음 그래프를 보고, 축구를 좋아하는 학생은 농구를 좋아하는 학생보다 몇 명 더 많은지 구하세요. (숫자만 쓰세요)',
+    visual: {
+      type: 'graph',
+      graphLabels: ['축구', '농구', '수영', '배드민턴'],
+      graphCounts: [6, 3, 5, 4],
+      graphMax: 7,
+      caption: '좋아하는 운동별 학생 수 (○ 1개 = 1명)'
+    },
     answer: '3',
-    displayAnswer: '3표 (7 - 4 = 3)',
-    hint: '7에서 4를 빼보세요: 7 - 4 = ?',
-    explanation: '7 - 4 = 3표입니다.'
+    displayAnswer: '3명 (6 - 3 = 3)',
+    hint: '축구 학생 수(6명)에서 농구 학생 수(3명)를 빼 보세요: 6 - 3 = ?',
+    explanation: '축구 6명에서 농구 3명을 빼면 6 - 3 = 3명이므로 3명 더 많습니다.'
   },
   'sem2-ch5-b5': {
     id: 'sem2-ch5-b5-sim',
     chapterId: 'sem2-ch5',
     level: 'basic',
     type: 'number',
-    unit: '개',
-    storyContext: '✨[유사 문제] O 1개가 나타내는 수!',
-    question: 'O 그래프에서 O 1개가 학생 1명을 나타냅니다. O가 9개 그려져 있다면 학생은 몇 명일까요? (숫자만 쓰세요)',
+    unit: '명',
+    storyContext: '✨[유사 문제] 표의 빈칸 구하기!',
+    question: '다음 표에서 전체 학생 수가 24명일 때, O형인 학생은 몇 명일까요? (숫자만 쓰세요)',
+    visual: {
+      type: 'table',
+      tableHeaders: ['혈액형', 'A형', 'B형', 'AB형', 'O형', '합계'],
+      tableRows: [
+        ['학생 수(명)', 7, 5, 3, '빈칸', 24]
+      ],
+      caption: '우석이네 반 학생들의 혈액형별 학생 수'
+    },
     answer: '9',
-    displayAnswer: '9명',
-    hint: 'O 1개가 1명이므로 O가 9개면 9명이에요.',
-    explanation: 'O 1개가 1명이므로 9개는 9명입니다.'
+    displayAnswer: '9명 (24 - 15 = 9)',
+    hint: '전체 24명에서 A형(7명), B형(5명), AB형(3명)의 합(15명)을 빼 보세요.',
+    explanation: '7 + 5 + 3 = 15명이고, 전체 24명에서 15명을 빼면 24 - 15 = 9명이므로 O형은 9명입니다.'
   },
 
   // ==========================================

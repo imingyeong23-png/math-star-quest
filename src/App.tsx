@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserProfile, Chapter, Semester, DiagnosisLevel } from './types';
+import { UserProfile, Chapter, Semester, DiagnosisLevel, Problem } from './types';
 import {
   loadProfile,
   saveProfile,
@@ -17,9 +17,12 @@ import {
   awardSem2MasterBadge,
   checkGrandEndingAll12,
   awardGrandMasterBadge,
-  getStudentSessionDiagnostics
+  getStudentSessionDiagnostics,
+  recordServedProblemHistory,
+  getServedProblemHistory
 } from './utils/storage';
 import { getBasicProblems } from './data/problems';
+import { selectMissionProblems } from './utils/questionSelector';
 import { CHAPTERS } from './data/chapters';
 import { sounds } from './utils/audio';
 
@@ -69,6 +72,9 @@ export const App: React.FC = () => {
     level: DiagnosisLevel;
     wrongCount: number;
   } | null>(null);
+
+  // 이번 미션에 출제되어 고정된 5문항 (문제은행 무작위 추출 세트)
+  const [currentMissionProblems, setCurrentMissionProblems] = useState<Problem[]>([]);
 
   // Sync sounds.enabled with profile
   useEffect(() => {
@@ -128,6 +134,7 @@ export const App: React.FC = () => {
       clearProfile();
       setProfile(getDefaultProfile());
       setActiveChapter(null);
+      setCurrentMissionProblems([]);
       setLastQuizResult(null);
       setShowSemesterEnding(false);
       setShowSemester2Ending(false);
@@ -165,7 +172,26 @@ export const App: React.FC = () => {
 
   // Start Quiz from story briefing
   const handleStartQuiz = () => {
+    if (!activeChapter) return;
+    const historyIds = getServedProblemHistory(profile, activeChapter.id);
+    const selection = selectMissionProblems(activeChapter.id, historyIds);
+    setCurrentMissionProblems(selection.problems);
+    const updated = recordServedProblemHistory(profile, activeChapter.id, selection.newlyServedIds);
+    setProfile(updated);
+    saveProfile(updated);
     setShowStoryModal(null);
+    setView('quiz');
+  };
+
+  // Replay Mission from result screen (재도전 시 직전 출제 이력 반영하여 새로운 5문항 추출)
+  const handleReplayMission = () => {
+    if (!activeChapter) return;
+    const historyIds = getServedProblemHistory(profile, activeChapter.id);
+    const selection = selectMissionProblems(activeChapter.id, historyIds);
+    setCurrentMissionProblems(selection.problems);
+    const updated = recordServedProblemHistory(profile, activeChapter.id, selection.newlyServedIds);
+    setProfile(updated);
+    saveProfile(updated);
     setView('quiz');
   };
 
@@ -340,9 +366,12 @@ export const App: React.FC = () => {
       {view === 'quiz' && activeChapter && (
         <QuizScreen
           chapter={activeChapter}
-          problems={getBasicProblems(activeChapter.id)}
+          problems={currentMissionProblems.length === 5 ? currentMissionProblems : getBasicProblems(activeChapter.id)}
           onCompleteQuiz={handleCompleteQuiz}
-          onExitToMap={() => setView('map')}
+          onExitToMap={() => {
+            setCurrentMissionProblems([]);
+            setView('map');
+          }}
           ttsEnabled={profile.ttsEnabled}
         />
       )}
@@ -358,10 +387,11 @@ export const App: React.FC = () => {
           wrongCount={lastQuizResult.wrongCount}
           onStartAdaptive={handleStartAdaptive}
           onReviewWrong={handleReviewChapterWrong}
-          onReplayChapter={() => setView('quiz')}
+          onReplayChapter={handleReplayMission}
           onReturnToMap={() => {
             const currentProf = profile;
             setActiveChapter(null);
+            setCurrentMissionProblems([]);
             setLastQuizResult(null);
             setView('map');
             triggerEndingCheck(currentProf);
@@ -387,6 +417,8 @@ export const App: React.FC = () => {
           onFinish={handleFinishAdaptive}
           onClose={() => setShowAdaptiveModal(null)}
           ttsEnabled={profile.ttsEnabled}
+          excludeIds={currentMissionProblems.map(p => p.id)}
+          wrongProblemIds={profile.chapterProgress[activeChapter.id]?.wrongProblemIds || []}
         />
       )}
 

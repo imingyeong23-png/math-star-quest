@@ -3,7 +3,7 @@ export type Semester = 1 | 2;
 export type DiagnosisLevel = 'foundation' | 'growth' | 'challenge';
 
 export interface VisualData {
-  type: 'clock' | 'blocks' | 'shapes' | 'ruler' | 'table' | 'pattern' | 'graph' | 'coins' | 'custom_svg' | 'table_and_graph';
+  type: 'clock' | 'blocks' | 'shapes' | 'ruler' | 'table' | 'pattern' | 'graph' | 'coins' | 'custom_svg' | 'table_and_graph' | 'number_cards';
   // Clock data
   hour?: number;
   minute?: number;
@@ -12,19 +12,26 @@ export interface VisualData {
   tens?: number;
   ones?: number;
   // Shapes data
-  shapeType?: 'triangle' | 'quad' | 'circle' | 'pentagon' | 'hexagon' | 'tangram';
+  shapeType?: 'triangle' | 'quad' | 'circle' | 'pentagon' | 'hexagon' | 'tangram' | 'grid_2x2';
   count?: number;
   // Ruler data
   lengthCm?: number;
+  startCm?: number;
+  endCm?: number;
   objectName?: string;
+  showObjectLength?: boolean;
   // Pattern items
   items?: string[];
+  // Number cards data
+  cards?: (string | number)[];
   // Table / Graph data
   tableHeaders?: string[];
   tableRows?: (string | number)[][];
   graphLabels?: string[];
   graphCounts?: number[];
   graphMax?: number;
+  graphUnit?: string;
+  graphCategory?: string;
   // Coins
   coins100?: number;
   coins10?: number;
@@ -33,11 +40,16 @@ export interface VisualData {
   caption?: string;
 }
 
+export type ProblemLevel = 'foundation' | 'basic' | 'challenge'; // 기초(foundation), 기본(basic), 도전(challenge)
+export type ProblemType = 'choice' | 'number'; // 객관식(choice), 주관식 단답형(number)
+
 export interface Problem {
   id: string;
   chapterId: string;
-  level: 'foundation' | 'basic' | 'challenge';
-  type: 'choice' | 'number';
+  semester?: Semester; // 학기 (1 | 2)
+  concept?: string; // 학습 요소 / 세부 개념 (예: "자릿값과 자릿수", "뛰어세기")
+  level: ProblemLevel; // 난이도
+  type: ProblemType; // 문제 유형
   question: string;
   storyContext?: string; // Story-connected cue
   visual?: VisualData;
@@ -48,6 +60,16 @@ export interface Problem {
   hint: string; // Friendly 2nd grade hint
   explanation: string; // Clear, easy explanation
   similarProblem?: Problem; // Optional similar problem for wrong answer retry
+  source?: string; // 출처 / 참고 자료 구분 ("2022 개정 교과서 기본", "2022 개정 단원평가 변형" 등)
+}
+
+/**
+ * 2022 개정 교육과정 초등 2학년 문제은행(Question Bank) 정규 스키마
+ */
+export interface BankProblem extends Problem {
+  semester: Semester;
+  concept: string;
+  source: string;
 }
 
 export interface Chapter {
@@ -96,6 +118,7 @@ export interface StudentSessionRecord {
   sem1SpecialEndingAchieved: boolean; // 1학기 특별 대단원 엔딩 달성 여부
   sem2SpecialEndingAchieved: boolean; // 2학기 특별 대단원 엔딩 달성 여부
   grandEndingAchieved: boolean; // 12개 전체 단원 완료 그랜드 엔딩 달성 여부
+  servedProblemHistory?: Record<string, string[]>; // 단원별 이번 세션 출제 이력 (반복 학습 시 문제 중복 방지용)
   createdAt: string; // 세션 시작 일시 (ISO String)
   updatedAt: string; // 세션 최종 갱신 일시 (ISO String)
   soundEnabled: boolean;
